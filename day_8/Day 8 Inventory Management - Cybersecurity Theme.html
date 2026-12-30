@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 8 | Product Inventory Management — Exotic Infotech</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono for crisp cybersecurity dashboard typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        // Custom Tailwind configuration for fonts and colors
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#0b1120',
+                            surface: '#111827',
+                            card: '#151e32',
+                            border: '#1e293b',
+                            cyan: '#06b6d4',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Subtle cybersecurity grid background */
+        body {
+            background-color: #0b1120;
+            background-image: 
+                linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* Subtle glowing border effect on focus/hover */
+        .cyber-card {
+            background: rgba(17, 24, 39, 0.92);
+            border: 1px solid rgba(51, 65, 85, 0.8);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cyber-card:hover {
+            border-color: rgba(6, 182, 212, 0.45);
+        }
+
+        .cyber-input {
+            background-color: #0b1120;
+            border: 1px solid #334155;
+            color: #f1f5f9;
+            transition: all 0.2s ease;
+        }
+
+        .cyber-input:focus {
+            outline: none;
+            border-color: #06b6d4;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+        }
+
+        /* Smooth fade-in animation for tab switching */
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-100 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="border-b border-slate-800 bg-slate-950/85 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <!-- Minimalist Shield / Cyber Icon -->
+                <div class="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shadow-inner">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        Product Inventory Management
+                        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Day 8</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 font-mono">Exotic Infotech • JS Array Methods + PHP Backend</p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex bg-slate-900 p-1 rounded-lg border border-slate-800 self-start sm:self-auto" aria-label="View Tabs">
+                <button id="tabInventoryBtn" onclick="switchTab('inventory')" class="px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-all bg-cyan-500 text-slate-950 shadow">
+                    Inventory App
+                </button>
+                <button id="tabNotesBtn" onclick="switchTab('notes')" class="px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white">
+                    PHP Notes &amp; GitHub Guide
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+
+        <!-- Custom Notification Toast / Message Box (Replaces alert()) -->
+        <div id="toastBanner" class="hidden mb-6 rounded-lg border px-4 py-3 text-sm font-medium flex items-center justify-between transition-all" role="alert">
+            <span id="toastMessage"></span>
+            <button onclick="hideToast()" class="ml-4 text-xs opacity-75 hover:opacity-100 underline">Dismiss</button>
+        </div>
+
+        <!-- ==================== TAB 1: INVENTORY APP ==================== -->
+        <div id="inventoryView" class="space-y-8 fade-in">
+
+            <!-- Summary Dashboard Cards -->
+            <section class="grid grid-cols-1 sm:grid-cols-3 gap-5" aria-label="Inventory Summary">
+                <!-- Total Products Card -->
+                <div class="cyber-card rounded-xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-mono uppercase tracking-wider text-slate-400">Total Products</p>
+                        <p id="totalProducts" class="text-3xl font-bold text-white mt-2 font-mono">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Calculated via <code class="text-cyan-400">array.length</code></p>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Inventory Value Card -->
+                <div class="cyber-card rounded-xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-mono uppercase tracking-wider text-slate-400">Inventory Value</p>
+                        <p id="inventoryValue" class="text-3xl font-bold text-emerald-400 mt-2 font-mono">₹0.00</p>
+                        <p class="text-xs text-slate-500 mt-1">Calculated via <code class="text-emerald-400">forEach()</code></p>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Low Stock Items Card -->
+                <div class="cyber-card rounded-xl p-5 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-mono uppercase tracking-wider text-slate-400">Low Stock Items (&lt; 5)</p>
+                        <p id="lowStockCount" class="text-3xl font-bold text-amber-400 mt-2 font-mono">0</p>
+                        <p class="text-xs text-slate-500 mt-1">Calculated via <code class="text-amber-400">filter()</code></p>
+                    </div>
+                    <div class="w-12 h-12 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Workspace: Form (Left) + Product List & Names (Right) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Add New Product Form -->
+                <section class="lg:col-span-4 cyber-card rounded-xl p-6">
+                    <div class="flex items-center justify-between mb-5 border-b border-slate-800 pb-3">
+                        <h2 class="text-base font-semibold text-white">Add New Product</h2>
+                        <span class="text-[11px] font-mono text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">push()</span>
+                    </div>
+
+                    <form id="productForm" class="space-y-4" novalidate>
+                        <div>
+                            <label for="productName" class="block text-xs font-medium text-slate-300 mb-1.5">Product Name</label>
+                            <input type="text" id="productName" placeholder="e.g., Security Camera" class="cyber-input w-full rounded-lg px-3.5 py-2.5 text-sm" required>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="productPrice" class="block text-xs font-medium text-slate-300 mb-1.5">Price (₹)</label>
+                                <input type="number" id="productPrice" placeholder="e.g., 2500" min="0.01" step="0.01" class="cyber-input w-full rounded-lg px-3.5 py-2.5 text-sm font-mono" required>
+                            </div>
+                            <div>
+                                <label for="productQuantity" class="block text-xs font-medium text-slate-300 mb-1.5">Quantity</label>
+                                <input type="number" id="productQuantity" placeholder="e.g., 4" min="0" step="1" class="cyber-input w-full rounded-lg px-3.5 py-2.5 text-sm font-mono" required>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="productCategory" class="block text-xs font-medium text-slate-300 mb-1.5">Category</label>
+                            <input type="text" id="productCategory" placeholder="e.g., Electronics" class="cyber-input w-full rounded-lg px-3.5 py-2.5 text-sm" required>
+                        </div>
+
+                        <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold py-2.5 px-4 rounded-lg text-sm transition-colors shadow-lg shadow-cyan-500/20 cursor-pointer">
+                            + Add Product to Inventory
+                        </button>
+                    </form>
+
+                    <!-- Product Names List using map() -->
+                    <div class="mt-8 pt-6 border-t border-slate-800">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-semibold text-white">Product Names</h3>
+                            <span class="text-[11px] font-mono text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20">map()</span>
+                        </div>
+                        <ul id="productNames" class="flex flex-wrap gap-2">
+                            <!-- Populated dynamically via map() -->
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Dynamic Product List & Search -->
+                <section class="lg:col-span-8 cyber-card rounded-xl p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-slate-800 pb-4">
+                        <div>
+                            <h2 class="text-base font-semibold text-white">Product Inventory List</h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Rendered dynamically with <code class="text-cyan-400">forEach()</code> • Delete &amp; search use <code class="text-cyan-400">filter()</code></p>
+                        </div>
+
+                        <!-- Live Search Bar -->
+                        <div class="relative w-full sm:w-64">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input type="text" id="searchInput" placeholder="Search by product name..." class="cyber-input w-full rounded-lg pl-9 pr-3 py-2 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Product Cards Grid -->
+                    <div id="productList" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Cards injected dynamically by script -->
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="hidden text-center py-12 text-slate-400">
+                        <p class="text-sm font-medium">No matching products found.</p>
+                        <p class="text-xs mt-1 text-slate-500">Try clearing the search bar or adding a new product.</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: PHP NOTES & GITHUB GUIDE ==================== -->
+        <div id="notesView" class="hidden space-y-6 fade-in">
+            <!-- Header Banner -->
+            <div class="cyber-card rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-mono text-cyan-400 uppercase tracking-wider">Day 8 • Backend Reference</span>
+                    <h2 class="text-xl font-bold text-white mt-1">PHP_NOTES.md &amp; GitHub Submission Guide</h2>
+                    <p class="text-sm text-slate-400 mt-1">Quick revision notes for your Exotic Infotech viva and repository submission.</p>
+                </div>
+                <button onclick="copyNotes()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium px-4 py-2.5 rounded-lg transition-colors flex items-center gap-2 self-start sm:self-auto">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    Copy PHP_NOTES.md
+                </button>
+            </div>
+
+            <!-- Notes Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 1. Indexed vs Associative Arrays -->
+                <article class="cyber-card rounded-xl p-6 space-y-3">
+                    <h3 class="text-base font-semibold text-cyan-400">1. Indexed vs Associative Arrays</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        <strong>Indexed arrays</strong> store values using numeric indexes (0, 1, 2...). <strong>Associative arrays</strong> store values using named keys.
+                    </p>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-emerald-400 overflow-x-auto"><code>&lt;?php
+// Indexed Array
+$students = ["Harsh", "Rahul", "Amit"];
+echo $students[0]; // Harsh
+
+// Associative Array
+$student = [
+    "name" =&gt; "Harsh",
+    "age" =&gt; 24,
+    "course" =&gt; "BCA"
+];
+echo $student["name"]; // Harsh
+?&gt;</code></pre>
+                </article>
+
+                <!-- 2. Purpose of $_POST -->
+                <article class="cyber-card rounded-xl p-6 space-y-3">
+                    <h3 class="text-base font-semibold text-cyan-400">2. Purpose of $_POST in PHP</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        <code class="text-amber-300">$_POST</code> is a PHP superglobal variable used to collect form data submitted with the <strong>POST</strong> method securely (not visible in the URL).
+                    </p>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-emerald-400 overflow-x-auto"><code>&lt;?php
+// process.php
+$username = $_POST["username"] ?? "";
+echo "Welcome " . htmlspecialchars($username);
+?&gt;</code></pre>
+                </article>
+
+                <!-- 3. CRUD Operations -->
+                <article class="cyber-card rounded-xl p-6 space-y-3">
+                    <h3 class="text-base font-semibold text-cyan-400">3. What are CRUD Operations?</h3>
+                    <p class="text-sm text-slate-300">The four fundamental operations for managing database records:</p>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li><span class="font-mono text-emerald-400 font-semibold">C — Create:</span> Insert new product records.</li>
+                        <li><span class="font-mono text-cyan-400 font-semibold">R — Read:</span> Display existing products.</li>
+                        <li><span class="font-mono text-amber-400 font-semibold">U — Update:</span> Modify product price or stock.</li>
+                        <li><span class="font-mono text-rose-400 font-semibold">D — Delete:</span> Remove a product from the table.</li>
+                    </ul>
+                </article>
+
+                <!-- 4. MySQL & PHP Connection -->
+                <article class="cyber-card rounded-xl p-6 space-y-3">
+                    <h3 class="text-base font-semibold text-cyan-400">4. MySQL &amp; MySQLi Connection</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        <strong>MySQL</strong> is a relational database that stores data in tables (rows &amp; columns). PHP communicates with it using <strong>MySQLi</strong> or PDO.
+                    </p>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-emerald-400 overflow-x-auto"><code>&lt;?php
+$conn = mysqli_connect("localhost", "root", "", "inventory_db");
+if (!$conn) {
+    die("Database connection failed");
+}
+echo "Database connected successfully";
+?&gt;</code></pre>
+                </article>
+
+                <!-- 5. PHP foreach Loop -->
+                <article class="cyber-card rounded-xl p-6 space-y-3">
+                    <h3 class="text-base font-semibold text-cyan-400">5. PHP foreach() Loop</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        Used to iterate over every element in an array cleanly without needing a counter variable.
+                    </p>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-emerald-400 overflow-x-auto"><code>&lt;?php
+$products = ["Laptop", "Mouse", "Keyboard"];
+foreach ($products as $product) {
+    echo $product . "&lt;br&gt;";
+}
+?&gt;</code></pre>
+                </article>
+
+                <!-- 6. GitHub Structure & Commit -->
+                <article class="cyber-card rounded-xl p-6 space-y-3">
+                    <h3 class="text-base font-semibold text-cyan-400">6. GitHub Folder Structure &amp; Commit</h3>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-slate-300 overflow-x-auto"><code>day8-home-task/
+├── javascript-inventory/
+│   ├── index.html
+│   ├── style.css
+│   └── script.js
+└── php-learning/
+    └── PHP_NOTES.md</code></pre>
+                    <pre class="bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-cyan-300 overflow-x-auto"><code>git add .
+git commit -m "Day 8 – JavaScript Inventory and PHP Backend Learning"
+git push origin main</code></pre>
+                </article>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-slate-800 bg-slate-950/80 py-5 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 font-mono">
+            <p>Day 8 Home Practice • Exotic Infotech</p>
+            <p>Assigned By: Jayraj Sir • Data stored in JS array (resets on refresh)</p>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // ============================================================
+        // STEP 1: Initial array of 4 sample product objects
+        // ============================================================
+        let products = [
+            { id: 1, name: "Laptop",   price: 45000, quantity: 3,  category: "Electronics" },
+            { id: 2, name: "Mouse",    price: 500,   quantity: 10, category: "Accessories" },
+            { id: 3, name: "Keyboard", price: 1200,  quantity: 4,  category: "Accessories" },
+            { id: 4, name: "Monitor",  price: 12000, quantity: 6,  category: "Electronics" }
+        ];
+
+        // ============================================================
+        // STEP 2: Select HTML elements
+        // ============================================================
+        const productForm      = document.getElementById("productForm");
+        const productNameInput = document.getElementById("productName");
+        const productPriceInput = document.getElementById("productPrice");
+        const productQtyInput  = document.getElementById("productQuantity");
+        const productCatInput  = document.getElementById("productCategory");
+
+        const productListEl    = document.getElementById("productList");
+        const emptyStateEl     = document.getElementById("emptyState");
+        const searchInput      = document.getElementById("searchInput");
+
+        const totalProductsEl  = document.getElementById("totalProducts");
+        const inventoryValueEl = document.getElementById("inventoryValue");
+        const lowStockCountEl  = document.getElementById("lowStockCount");
+        const productNamesEl   = document.getElementById("productNames");
+
+        const toastBanner      = document.getElementById("toastBanner");
+        const toastMessage     = document.getElementById("toastMessage");
+
+        // Helper: Show non-blocking notification banner instead of alert()
+        function showToast(message, type = "error") {
+            toastMessage.textContent = message;
+            toastBanner.className = "mb-6 rounded-lg border px-4 py-3 text-sm font-medium flex items-center justify-between transition-all fade-in ";
+            if (type === "success") {
+                toastBanner.className += "bg-emerald-500/10 border-emerald-500/40 text-emerald-300";
+            } else {
+                toastBanner.className += "bg-rose-500/10 border-rose-500/40 text-rose-300";
+            }
+            toastBanner.classList.remove("hidden");
+        }
+
+        function hideToast() {
+            toastBanner.classList.add("hidden");
+        }
+
+        // Helper: Format numbers in Indian Rupee format (₹1,45,800.00)
+        function formatINR(amount) {
+            return "₹" + amount.toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        // ============================================================
+        // STEP 3: Display products dynamically using forEach()
+        // ============================================================
+        function displayProducts(productArray) {
+            productListEl.replaceChildren();
+
+            if (productArray.length === 0) {
+                emptyStateEl.classList.remove("hidden");
+                return;
+            }
+            emptyStateEl.classList.add("hidden");
+
+            productArray.forEach(function (product) {
+                const isLowStock = product.quantity < 5;
+
+                // Create card container
+                const card = document.createElement("div");
+                card.className = "bg-slate-900/90 border border-slate-800 hover:border-cyan-500/50 rounded-xl p-4 flex flex-col justify-between transition-all";
+
+                // Header: Name & Stock Badge
+                const topRow = document.createElement("div");
+                topRow.className = "flex items-start justify-between gap-2 mb-3";
+
+                const title = document.createElement("h3");
+                title.className = "text-base font-semibold text-white";
+                title.textContent = product.name;
+
+                const badge = document.createElement("span");
+                if (isLowStock) {
+                    badge.className = "text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 whitespace-nowrap";
+                    badge.textContent = "Low Stock";
+                } else {
+                    badge.className = "text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 whitespace-nowrap";
+                    badge.textContent = "Stock Available";
+                }
+
+                topRow.append(title, badge);
+
+                // Product Details
+                const details = document.createElement("div");
+                details.className = "space-y-1.5 text-xs text-slate-300 font-mono mb-4";
+
+                const idRow = document.createElement("p");
+                idRow.innerHTML = `<span class="text-slate-500">ID:</span> #${product.id}`;
+
+                const priceRow = document.createElement("p");
+                priceRow.innerHTML = `<span class="text-slate-500">Price:</span> <span class="text-emerald-400">${formatINR(product.price)}</span>`;
+
+                const qtyRow = document.createElement("p");
+                qtyRow.innerHTML = `<span class="text-slate-500">Quantity:</span> <span class="${isLowStock ? 'text-amber-400 font-bold' : 'text-white'}">${product.quantity}</span>`;
+
+                const catRow = document.createElement("p");
+                catRow.innerHTML = `<span class="text-slate-500">Category:</span> ${product.category}`;
+
+                details.append(idRow, priceRow, qtyRow, catRow);
+
+                // Delete Button (triggers filter())
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "Delete Product";
+                deleteBtn.className = "w-full py-2 px-3 rounded-lg text-xs font-medium bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 transition-colors cursor-pointer";
+                deleteBtn.addEventListener("click", function () {
+                    deleteProduct(product.id);
+                });
+
+                card.append(topRow, details, deleteBtn);
+                productListEl.appendChild(card);
+            });
+        }
+
+        // ============================================================
+        // STEP 4: Add a new product using push()
+        // ============================================================
+        productForm.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const name = productNameInput.value.trim();
+            const price = Number(productPriceInput.value);
+            const quantity = Number(productQtyInput.value);
+            const category = productCatInput.value.trim();
+
+            // Validate inputs
+            if (
+                name === "" ||
+                category === "" ||
+                !Number.isFinite(price) ||
+                price <= 0 ||
+                !Number.isInteger(quantity) ||
+                quantity < 0
+            ) {
+                showToast("Please enter valid product details (non-empty name/category, price > 0, whole quantity >= 0).", "error");
+                return;
+            }
+
+            const newProduct = {
+                id: Date.now(),
+                name: name,
+                price: price,
+                quantity: quantity,
+                category: category
+            };
+
+            // Add new object to array using push()
+            products.push(newProduct);
+
+            productForm.reset();
+            showToast(`Added "${name}" to inventory using push().`, "success");
+            updateInventory();
+        });
+
+        // ============================================================
+        // STEP 5: Delete a product using filter()
+        // ============================================================
+        function deleteProduct(productId) {
+            products = products.filter(function (product) {
+                return product.id !== productId;
+            });
+            showToast("Product removed using filter().", "success");
+            updateInventory();
+        }
+
+        // ============================================================
+        // STEP 6: Search products by name using filter()
+        // ============================================================
+        searchInput.addEventListener("input", function () {
+            const searchText = searchInput.value.toLowerCase();
+
+            const filteredProducts = products.filter(function (product) {
+                return product.name.toLowerCase().includes(searchText);
+            });
+
+            displayProducts(filteredProducts);
+        });
+
+        // ============================================================
+        // STEP 7: Calculate total inventory value using forEach()
+        // ============================================================
+        function calculateInventoryValue() {
+            let totalValue = 0;
+            products.forEach(function (product) {
+                totalValue += product.price * product.quantity;
+            });
+            return totalValue;
+        }
+
+        // ============================================================
+        // STEP 8: Find low-stock products (< 5) using filter()
+        // ============================================================
+        function calculateLowStock() {
+            const lowStockProducts = products.filter(function (product) {
+                return product.quantity < 5;
+            });
+            return lowStockProducts.length;
+        }
+
+        // ============================================================
+        // STEP 9: Create product names list using map()
+        // ============================================================
+        function displayProductNames() {
+            const names = products.map(function (product) {
+                return product.name;
+            });
+
+            productNamesEl.replaceChildren();
+
+            names.forEach(function (name) {
+                const li = document.createElement("li");
+                li.className = "text-xs font-mono px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-200";
+                li.textContent = name;
+                productNamesEl.appendChild(li);
+            });
+        }
+
+        // ============================================================
+        // STEP 10: Update all dashboard metrics and lists
+        // ============================================================
+        function updateInventory() {
+            totalProductsEl.textContent = products.length;
+            inventoryValueEl.textContent = formatINR(calculateInventoryValue());
+            lowStockCountEl.textContent = calculateLowStock();
+
+            // Re-apply active search filter if user has typed something
+            const searchText = searchInput.value.toLowerCase();
+            if (searchText) {
+                const filtered = products.filter(p => p.name.toLowerCase().includes(searchText));
+                displayProducts(filtered);
+            } else {
+                displayProducts(products);
+            }
+
+            displayProductNames();
+        }
+
+        // ============================================================
+        // TAB SWITCHING: Inventory App <-> PHP Notes & GitHub Guide
+        // ============================================================
+        function switchTab(tab) {
+            const invView = document.getElementById("inventoryView");
+            const notesView = document.getElementById("notesView");
+            const invBtn = document.getElementById("tabInventoryBtn");
+            const notesBtn = document.getElementById("tabNotesBtn");
+
+            if (tab === "inventory") {
+                invView.classList.remove("hidden");
+                notesView.classList.add("hidden");
+                invBtn.className = "px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-all bg-cyan-500 text-slate-950 shadow";
+                notesBtn.className = "px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white";
+            } else {
+                invView.classList.add("hidden");
+                notesView.classList.remove("hidden");
+                notesBtn.className = "px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-all bg-cyan-500 text-slate-950 shadow";
+                invBtn.className = "px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white";
+            }
+        }
+
+        // Copy PHP_NOTES.md content to clipboard safely
+        function copyNotes() {
+            const markdownText = `# Day 8 – PHP Backend Learning Notes
+
+## 1. Indexed vs Associative Arrays
+- Indexed arrays use numeric indexes (e.g., $students[0]).
+- Associative arrays use named keys (e.g., $student["name"]).
+
+## 2. Purpose of $_POST
+$_POST is a PHP superglobal variable that receives form data submitted using the POST method.
+
+## 3. CRUD Operations
+- Create: Insert new records
+- Read: Display existing records
+- Update: Modify existing records
+- Delete: Remove existing records
+
+## 4. MySQL
+MySQL is a relational database management system storing data in tables (rows and columns).
+
+## 5. PHP & MySQL Communication
+PHP connects to MySQL using MySQLi:
+mysqli_connect("localhost", "root", "", "inventory_db");`;
+
+            const tempTextarea = document.createElement("textarea");
+            tempTextarea.value = markdownText;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempTextarea);
+
+            showToast("PHP_NOTES.md summary copied to clipboard!", "success");
+        }
+
+        // ============================================================
+        // STEP 11: Initialize app on page load
+        // ============================================================
+        updateInventory();
+    </script>
+</body>
+</html>

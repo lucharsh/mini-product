@@ -1,6 +1,4 @@
-
 // Variables and Data Types
-
 let companyName = "Exotic Infotech";
 const passingMarks = 40;
 
@@ -10,56 +8,56 @@ let products = [
     "VPN Security"
 ];
 
+let studentCount = 0;
+
 // Conditions
-
 function checkResult(marks) {
-
     if (marks >= passingMarks) {
         return "Pass";
-    } 
-    else {
+    } else {
         return "Fail";
     }
-
 }
 
-// Functions and DOM
-
+// Show student as a table row
 function showStudent(name, marks, result) {
-
     let studentList = document.getElementById("studentList");
+    studentCount++;
+
+    let cssClass = result === "Pass" ? "pass" : "fail";
 
     studentList.innerHTML +=
-        "<p>Name: " + name +
-        " | Marks: " + marks +
-        " | Result: " + result + "</p>";
-
+        "<tr>" +
+        "<td>" + studentCount + "</td>" +
+        "<td>" + name + "</td>" +
+        "<td>" + marks + "</td>" +
+        "<td class='" + cssClass + "'>" + result + "</td>" +
+        "</tr>";
 }
 
 // Add Student Button
-
 function addStudent() {
+    let nameInput = document.getElementById("studentName");
+    let marksInput = document.getElementById("marks");
 
-    let name = document.getElementById("studentName").value;
+    let name = nameInput.value.trim();
+    let marks = Number(marksInput.value);
 
-    let marks = Number(document.getElementById("marks").value);
-
-    if (name === "" || document.getElementById("marks").value === "") {
+    if (name === "" || marksInput.value === "") {
         alert("Please enter name and marks");
         return;
     }
 
     let result = checkResult(marks);
-
     showStudent(name, marks, result);
 
+    nameInput.value = "";
+    marksInput.value = "";
+    nameInput.focus();
 }
 
 // For Loop – Display Cyber Products
-
 for (let i = 0; i < products.length; i++) {
-
     document.getElementById("productList").innerHTML +=
-        "<p>Product: " + products[i] + "</p>";
-
+        "<div class='product-card'>" + products[i] + "</div>";
 }

@@ -1,33 +1,49 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cyber Product Cards</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <h1>Exotic Infotech</h1>
-    <h2>Cyber Security Products</h2>
+    <header>
+        <h1>Exotic Infotech</h1>
+        <p>Cyber Security Products</p>
+    </header>
 
-    <h3>Add Student Result</h3>
+    <main>
+        <section class="card">
+            <h2>Add Student Result</h2>
+            <div class="form-row">
+                <input type="text" id="studentName" placeholder="Enter Student Name">
+                <input type="number" id="marks" placeholder="Enter Marks">
+                <button onclick="addStudent()">Add Student</button>
+            </div>
+        </section>
 
-    <input type="text" id="studentName"
-           placeholder="Enter Student Name">
+        <section class="card">
+            <h2>Student Results</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Name</th>
+                        <th>Marks</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody id="studentList"></tbody>
+            </table>
+        </section>
 
-    <input type="number" id="marks"
-           placeholder="Enter Marks">
-
-    <button onclick="addStudent()">Add Student</button>
-
-    <h2>Student Results</h2>
-    <div id="studentList"></div>
-
-    <hr>
-
-    <h2>Cyber Products</h2>
-    <div id="productList"></div>
+        <section class="card">
+            <h2>Cyber Products</h2>
+            <div id="productList" class="product-grid"></div>
+        </section>
+    </main>
 
     <script src="script.js"></script>
-
 </body>
 </html>

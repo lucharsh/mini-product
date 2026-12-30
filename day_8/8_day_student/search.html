@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Real-Time Search</title>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+<body>
+
+<h2>Student Search</h2>
+
+<input type="text" id="search" placeholder="Enter student name">
+
+<div id="result"></div>
+
+<script>
+
+$(document).ready(function(){
+
+    $("#search").keyup(function(){
+
+        var name = $(this).val();
+
+		url: "search.php",      // PHP file to handle the request
+		type: "GET",            // HTTP request method
+		data: { name: name },   // Data sent to PHP
+		success: function(response){
+			$("#result").html(response); // Display response
+		},
+		error: function(){
+			alert("Something went wrong!");
+		}
+   
+    });
+
+});
+
+</script>
+
+</body>
+</html>

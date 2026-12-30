@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Email Validation</title>
+    <script>
+        function validateEmail() {
+            // Get the value from the textbox
+            var email = document.getElementById("emailInput").value;
+
+            // Initialize flags for validation
+            var hasAtSymbol = false;
+            var hasDot = false;
+            var atPosition = -1;/
+            var dotPosition = -1;
+
+            // Loop through the email and check for '@' and '.'
+            for (var i = 0; i < email.length; i++) {
+                if (email[i] === '@') {
+                    hasAtSymbol = true;
+                    atPosition = i;
+                }
+                if (email[i] === '.') {
+                    hasDot = true;
+                    dotPosition = i;
+                }
+            }
+
+            // Validate that '@' comes before '.' and both are present
+            
+
+            // Display the result
+            if ((hasAtSymbol) && (hasDot) && (atPosition < dotPosition)) {
+                document.getElementById("result").innerText = "Valid email address.";
+                document.getElementById("result").style.color = "green";
+            } else {
+                document.getElementById("result").innerText = "Invalid email address. It must contain both '.' and '@' with '@' before '.'.";
+                document.getElementById("result").style.color = "red";
+            }
+        }
+    </script>
+</head>
+<body>
+    <h1>Email Validation</h1>
+    <input type="text" id="emailInput" placeholder="Enter your email">
+    <button onclick="validateEmail()">Validate Email</button>
+    <p id="result"></p>
+</body>
+</html>
