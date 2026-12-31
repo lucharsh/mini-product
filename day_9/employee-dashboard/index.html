@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Registration Form — Day 9</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <h1>Employee Registration Form</h1>
+
+    <form id="employeeForm" novalidate>
+      <div class="field">
+        <label for="empName">Employee Name</label>
+        <input id="empName" type="text" placeholder="e.g., Rahul Sharma">
+        <small class="error" id="nameError"></small>
+      </div>
+
+      <div class="field">
+        <label for="empEmail">Email</label>
+        <input id="empEmail" type="email" placeholder="e.g., rahul@gmail.com">
+        <small class="error" id="emailError"></small>
+      </div>
+
+      <div class="field">
+        <label for="empDept">Department</label>
+        <select id="empDept">
+          <option value="IT">IT</option>
+          <option value="HR">HR</option>
+          <option value="Sales">Sales</option>
+          <option value="Finance">Finance</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="empSalary">Salary (₹)</label>
+        <input id="empSalary" type="number" min="1" step="1" placeholder="e.g., 25000">
+        <small class="error" id="salaryError"></small>
+      </div>
+
+      <button type="submit">Register Employee</button>
+    </form>
+
+    <section class="stats" aria-label="Salary statistics">
+      <div class="stat-card"><span>Total Employees</span><strong id="totalEmployees">0</strong></div>
+      <div class="stat-card"><span>Average Salary</span><strong id="avgSalary">₹0</strong></div>
+      <div class="stat-card"><span>Highest Salary</span><strong id="maxSalary">₹0</strong></div>
+    </section>
+
+    <section>
+      <h2>Registered Employees</h2>
+      <div id="employeeList" class="grid"></div>
+    </section>
+  </main>
+</body>
+</html>

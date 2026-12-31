@@ -1,9 +1,6 @@
-let products = [
-    { id: 1, name: "Laptop", price: 45000, quantity: 3, category: "Electronics" },
-    { id: 2, name: "Mouse", price: 500, quantity: 10, category: "Accessories" },
-    { id: 3, name: "Keyboard", price: 1200, quantity: 4, category: "Accessories" },
-    { id: 4, name: "Monitor", price: 12000, quantity: 6, category: "Electronics" }
-];
+const API_URL = "api.php";
+
+let products = [];
 
 const productForm = document.getElementById("productForm");
 const productNameInput = document.getElementById("productName");
@@ -34,7 +31,7 @@ dismissToast.addEventListener("click", function () {
 });
 
 function formatINR(amount) {
-    return "₹" + amount.toLocaleString("en-IN", {
+    return "₹" + Number(amount).toLocaleString("en-IN", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
     });
@@ -90,7 +87,19 @@ function displayProducts(productArray) {
     });
 }
 
-productForm.addEventListener("submit", function (event) {
+async function fetchProducts(searchText = "") {
+    const query = searchText !== "" ? "?search=" + encodeURIComponent(searchText) : "";
+    const response = await fetch(API_URL + query);
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.error || "Failed to fetch products from MySQL.");
+    }
+
+    return Array.isArray(data.products) ? data.products : [];
+}
+
+productForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const name = productNameInput.value.trim();
@@ -98,35 +107,67 @@ productForm.addEventListener("submit", function (event) {
     const quantity = Number(productQuantityInput.value);
     const category = productCategoryInput.value.trim();
 
-    if (name === "" || category === "" || !Number.isFinite(price) || price <= 0 ||
-        !Number.isInteger(quantity) || quantity < 0) {
+    if (
+        name === "" ||
+        category === "" ||
+        !Number.isFinite(price) ||
+        price <= 0 ||
+        !Number.isInteger(quantity) ||
+        quantity < 0
+    ) {
         showToast("Please enter valid product details.", "error");
         return;
     }
 
-    products.push({
-        id: Date.now(),
-        name: name,
-        price: price,
-        quantity: quantity,
-        category: category
-    });
+    try {
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: name,
+                price: price,
+                quantity: quantity,
+                category: category
+            })
+        });
+        const data = await response.json();
 
-    productForm.reset();
-    showToast("Product added using push().", "success");
-    updateInventory();
+        if (!response.ok) {
+            throw new Error(data.error || "Failed to save product.");
+        }
+
+        productForm.reset();
+        showToast("Product saved to MySQL via api.php.", "success");
+        await updateInventory();
+    } catch (error) {
+        showToast(error.message, "error");
+    }
 });
 
-function deleteProduct(productId) {
-    products = products.filter(function (product) {
-        return product.id !== productId;
-    });
-    showToast("Product removed using filter().", "success");
-    updateInventory();
+async function deleteProduct(productId) {
+    try {
+        const response = await fetch(API_URL + "?id=" + encodeURIComponent(productId), {
+            method: "DELETE"
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Failed to delete product.");
+        }
+
+        showToast("Product deleted from MySQL.", "success");
+        await updateInventory();
+    } catch (error) {
+        showToast(error.message, "error");
+    }
 }
 
+let searchTimer = null;
 searchInput.addEventListener("input", function () {
-    updateInventory();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+        updateInventory();
+    }, 200);
 });
 
 function calculateInventoryValue() {
@@ -157,21 +198,19 @@ function displayProductNames() {
     });
 }
 
-function updateInventory() {
-    const searchText = searchInput.value.toLowerCase();
-    let visibleProducts = products;
+async function updateInventory() {
+    const searchText = searchInput.value.trim().toLowerCase();
 
-    if (searchText !== "") {
-        visibleProducts = products.filter(function (product) {
-            return product.name.toLowerCase().includes(searchText);
-        });
+    try {
+        products = await fetchProducts(searchText);
+        totalProducts.textContent = String(products.length);
+        inventoryValue.textContent = formatINR(calculateInventoryValue());
+        lowStockCount.textContent = String(calculateLowStock());
+        displayProducts(products);
+        displayProductNames();
+    } catch (error) {
+        showToast(error.message, "error");
     }
-
-    totalProducts.textContent = String(products.length);
-    inventoryValue.textContent = formatINR(calculateInventoryValue());
-    lowStockCount.textContent = String(calculateLowStock());
-    displayProducts(visibleProducts);
-    displayProductNames();
 }
 
 updateInventory();

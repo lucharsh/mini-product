@@ -1,0 +1,41 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 2rem 1rem;
+}
+.container { max-width: 900px; margin: 0 auto; display: grid; gap: 1.5rem; }
+form, .card, .stat-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+form { display: grid; gap: 1rem; }
+.field { display: grid; gap: 0.35rem; }
+input, select {
+  padding: 0.6rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #475569;
+  background: #0f172a;
+  color: #f8fafc;
+}
+.error { color: #f87171; min-height: 1rem; font-size: 0.82rem; }
+button {
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #06b6d4;
+  color: #0f172a;
+  font-weight: 600;
+  cursor: pointer;
+}
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.stat-card span { display: block; font-size: 0.8rem; color: #94a3b8; }
+.stat-card strong { font-size: 1.35rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem; }
+.card-actions { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
+.btn-danger { background: #ef4444; color: #fff; }
+.btn-secondary { background: #475569; color: #fff; }
